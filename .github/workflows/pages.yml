@@ -1,0 +1,30 @@
+name: Deploy game
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import zipfile,pathlib,shutil
+          zipfile.ZipFile('Loot-or-Die-Phone-Stage-9.2.zip').extractall('unpacked')
+          p=next(p for p in pathlib.Path('unpacked').rglob('index.html') if list(p.parent.glob('*.wasm')))
+          shutil.copytree(p.parent,'public')
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deploy
