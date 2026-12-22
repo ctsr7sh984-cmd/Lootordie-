@@ -18,7 +18,7 @@ jobs:
       - run: |
           python3 - <<'PY'
           import zipfile,pathlib,shutil
-          zipfile.ZipFile('Loot-or-Die-Phone-Stage-9.2.zip').extractall('unpacked')
+          zipfile.ZipFile('Loot-or-Die-Phone-Stage-9.3.zip').extractall('unpacked')
           p=next(p for p in pathlib.Path('unpacked').rglob('index.html') if list(p.parent.glob('*.wasm')))
           shutil.copytree(p.parent,'public')
           PY
