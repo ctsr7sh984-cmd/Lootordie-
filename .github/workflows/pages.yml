@@ -17,11 +17,28 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           python3 - <<'PY'
-          import zipfile,pathlib,shutil
-          zipfile.ZipFile('Loot-or-Die-Phone-Stage-9.3.zip').extractall('unpacked')
-          p=next(p for p in pathlib.Path('unpacked').rglob('index.html') if list(p.parent.glob('*.wasm')))
-          shutil.copytree(p.parent,'public')
-          shutil.copytree(p.parent,'public/v93')
+          import hashlib, lzma, pathlib, shutil, struct, zipfile
+          
+          path = pathlib.Path
+          with zipfile.ZipFile("Loot-or-Die-Phone-Stage-9.3.zip") as archive:
+              archive.extractall("unpacked")
+          game = path("unpacked/Hollow-Phone/game")
+          shutil.copytree(game, "public/v93")
+          # Restore the exported pack using unchanged blocks from Stage 9.3.
+          pack = game / "index.pck"
+          source = pack.read_bytes()
+          assert hashlib.sha256(source).hexdigest() == "409c9c56ecae3104cdea1356fd254e3d465a04e9bb7b1f10ec4c2030083f00c0"
+          current = bytearray()
+          with lzma.open("stage94.delta.xz", "rb") as delta:
+              while header := delta.read(8):
+                  offset, length = struct.unpack("<ii", header)
+                  current.extend(delta.read(length) if offset < 0 else source[offset:offset + length])
+          assert hashlib.sha256(current).hexdigest() == "1bcee5ff151c24eaca4326e5c3cdf0ac9d697a5652e90a71a8a8399e4d8d10c6"
+          pack.write_bytes(current)
+          entry = game / "index.html"
+          entry.write_text(entry.read_text().replace(str(len(source)), str(len(current))))
+          shutil.copytree(game, "public/v94")
+          shutil.copytree(game, "public", dirs_exist_ok=True)
           PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -29,3 +46,26 @@ jobs:
           path: public
       - uses: actions/deploy-pages@v4
         id: deploy
+      - name: Check the published Stage 9.4 files
+        env:
+          SITE: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, time, urllib.request, os
+          url = os.environ["SITE"].rstrip("/") + "/v94/"
+          for attempt in range(10):
+              try:
+                  def get(name, count=-1):
+                      with urllib.request.urlopen(url + name, timeout=35) as page:
+                          return page.read(count)
+                  assert b'"index.pck":12229200' in get("")
+                  assert get("index.wasm", 4) == b"\x00asm"
+                  assert b"Engine" in get("index.js")
+                  assert hashlib.sha256(get("index.pck")).hexdigest() == "1bcee5ff151c24eaca4326e5c3cdf0ac9d697a5652e90a71a8a8399e4d8d10c6"
+                  print("Verified Stage 9.4", url)
+                  break
+              except Exception:
+                  if attempt == 9:
+                      raise
+                  time.sleep(6)
+          PY
