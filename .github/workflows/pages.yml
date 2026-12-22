@@ -28,16 +28,20 @@ jobs:
           pack = game / "index.pck"
           source = pack.read_bytes()
           assert hashlib.sha256(source).hexdigest() == "409c9c56ecae3104cdea1356fd254e3d465a04e9bb7b1f10ec4c2030083f00c0"
-          current = bytearray()
-          with lzma.open("stage94.delta.xz", "rb") as delta:
-              while header := delta.read(8):
-                  offset, length = struct.unpack("<ii", header)
-                  current.extend(delta.read(length) if offset < 0 else source[offset:offset + length])
-          assert hashlib.sha256(current).hexdigest() == "1bcee5ff151c24eaca4326e5c3cdf0ac9d697a5652e90a71a8a8399e4d8d10c6"
-          pack.write_bytes(current)
           entry = game / "index.html"
-          entry.write_text(entry.read_text().replace(str(len(source)), str(len(current))))
-          shutil.copytree(game, "public/v94")
+          original_html = entry.read_text()
+          def export(version, checksum):
+              current = bytearray()
+              with lzma.open(f"stage{version}.delta.xz", "rb") as delta:
+                  while header := delta.read(8):
+                      offset, length = struct.unpack("<ii", header)
+                      current.extend(delta.read(length) if offset < 0 else source[offset:offset + length])
+              assert hashlib.sha256(current).hexdigest() == checksum
+              pack.write_bytes(current)
+              entry.write_text(original_html.replace(str(len(source)), str(len(current))))
+              shutil.copytree(game, f"public/v{version}")
+          export(94, "1bcee5ff151c24eaca4326e5c3cdf0ac9d697a5652e90a71a8a8399e4d8d10c6")
+          export(95, "a721073394488356fc2506278b22a50a23a4750cfd0f4fc666c8ce94092e13da")
           shutil.copytree(game, "public", dirs_exist_ok=True)
           PY
       - uses: actions/configure-pages@v5
@@ -46,23 +50,23 @@ jobs:
           path: public
       - uses: actions/deploy-pages@v4
         id: deploy
-      - name: Check the published Stage 9.4 files
+      - name: Check the published Stage 9.5 files
         env:
           SITE: ${{ steps.deploy.outputs.page_url }}
         run: |
           python3 - <<'PY'
           import hashlib, time, urllib.request, os
-          url = os.environ["SITE"].rstrip("/") + "/v94/"
+          url = os.environ["SITE"].rstrip("/") + "/v95/"
           for attempt in range(10):
               try:
                   def get(name, count=-1):
                       with urllib.request.urlopen(url + name, timeout=35) as page:
                           return page.read(count)
-                  assert b'"index.pck":12229200' in get("")
+                  assert b'"index.pck":12251948' in get("")
                   assert get("index.wasm", 4) == b"\x00asm"
                   assert b"Engine" in get("index.js")
-                  assert hashlib.sha256(get("index.pck")).hexdigest() == "1bcee5ff151c24eaca4326e5c3cdf0ac9d697a5652e90a71a8a8399e4d8d10c6"
-                  print("Verified Stage 9.4", url)
+                  assert hashlib.sha256(get("index.pck")).hexdigest() == "a721073394488356fc2506278b22a50a23a4750cfd0f4fc666c8ce94092e13da"
+                  print("Verified Stage 9.5", url)
                   break
               except Exception:
                   if attempt == 9:
