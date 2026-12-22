@@ -42,6 +42,7 @@ jobs:
               shutil.copytree(game, f"public/v{version}")
           export(94, "1bcee5ff151c24eaca4326e5c3cdf0ac9d697a5652e90a71a8a8399e4d8d10c6")
           export(95, "a721073394488356fc2506278b22a50a23a4750cfd0f4fc666c8ce94092e13da")
+          export(96, "faba6221e2f1cc67565b3c7787642afe35559171f389fb80fcb9ca8b81254e2a")
           shutil.copytree(game, "public", dirs_exist_ok=True)
           PY
       - uses: actions/configure-pages@v5
@@ -50,23 +51,23 @@ jobs:
           path: public
       - uses: actions/deploy-pages@v4
         id: deploy
-      - name: Check the published Stage 9.5 files
+      - name: Check the published Stage 9.6 files
         env:
           SITE: ${{ steps.deploy.outputs.page_url }}
         run: |
           python3 - <<'PY'
           import hashlib, time, urllib.request, os
-          url = os.environ["SITE"].rstrip("/") + "/v95/"
+          url = os.environ["SITE"].rstrip("/") + "/v96/"
           for attempt in range(10):
               try:
                   def get(name, count=-1):
                       with urllib.request.urlopen(url + name, timeout=35) as page:
                           return page.read(count)
-                  assert b'"index.pck":12251948' in get("")
+                  assert b'"index.pck":12278512' in get("")
                   assert get("index.wasm", 4) == b"\x00asm"
                   assert b"Engine" in get("index.js")
-                  assert hashlib.sha256(get("index.pck")).hexdigest() == "a721073394488356fc2506278b22a50a23a4750cfd0f4fc666c8ce94092e13da"
-                  print("Verified Stage 9.5", url)
+                  assert hashlib.sha256(get("index.pck")).hexdigest() == "faba6221e2f1cc67565b3c7787642afe35559171f389fb80fcb9ca8b81254e2a"
+                  print("Verified Stage 9.6", url)
                   break
               except Exception:
                   if attempt == 9:
