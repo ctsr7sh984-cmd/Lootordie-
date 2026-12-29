@@ -74,6 +74,11 @@ jobs:
           path("stage1104.delta.xz").write_bytes(b"".join(path(f"stage1104.part{i}").read_bytes() for i in range(4)))
           export(1104, "3cf8c43cc385810ebe2c09adee2be4d707718d070c4b235b89cb14347ec45a32")
           path("public/v1104").rename("public/v11-4")
+          # Use the verified Hidden Heights build as the base for Wandering Trails.
+          source = pack.read_bytes()
+          original_html = entry.read_text()
+          export(1105, "54b3257c011ca5ed5d10c59cc3acbf42e9ef125c7f344c81498af5403ebaeb3e")
+          path("public/v1105").rename("public/v11-5")
           shutil.copytree(game, "public", dirs_exist_ok=True)
           PY
       - uses: actions/configure-pages@v5
@@ -82,23 +87,23 @@ jobs:
           path: public
       - uses: actions/deploy-pages@v4
         id: deploy
-      - name: Check the published Stage 11.4 files
+      - name: Check the published Stage 11.5 files
         env:
           SITE: ${{ steps.deploy.outputs.page_url }}
         run: |
           python3 - <<'PY'
           import hashlib, time, urllib.request, os
-          url = os.environ["SITE"].rstrip("/") + "/v11-4/"
+          url = os.environ["SITE"].rstrip("/") + "/v11-5/"
           for attempt in range(10):
               try:
                   def get(name, count=-1):
                       with urllib.request.urlopen(url + name, timeout=35) as page:
                           return page.read(count)
-                  assert b'"index.pck":15174768' in get("")
+                  assert b'"index.pck":15197632' in get("")
                   assert get("index.wasm", 4) == b"\x00asm"
                   assert b"Engine" in get("index.js")
-                  assert hashlib.sha256(get("index.pck")).hexdigest() == "3cf8c43cc385810ebe2c09adee2be4d707718d070c4b235b89cb14347ec45a32"
-                  print("Verified Stage 11.4", url)
+                  assert hashlib.sha256(get("index.pck")).hexdigest() == "54b3257c011ca5ed5d10c59cc3acbf42e9ef125c7f344c81498af5403ebaeb3e"
+                  print("Verified Stage 11.5", url)
                   break
               except Exception:
                   if attempt == 9:
