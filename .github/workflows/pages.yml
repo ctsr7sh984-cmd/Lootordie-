@@ -72,7 +72,7 @@ jobs:
           export(1103, "0a1e328916a12eaae4c6435dc72cf9598eaed818a40e1debc1236a9951950f47")
           path("public/v1103").rename("public/v11-3")
           path("stage1104.delta.xz").write_bytes(b"".join(path(f"stage1104.part{i}").read_bytes() for i in range(4)))
-          export(1104, "9906c05da06668bf67ac84504cd981284f003cf591a692e74ab8b96747e77120")
+          export(1104, "3cf8c43cc385810ebe2c09adee2be4d707718d070c4b235b89cb14347ec45a32")
           path("public/v1104").rename("public/v11-4")
           shutil.copytree(game, "public", dirs_exist_ok=True)
           PY
@@ -94,10 +94,10 @@ jobs:
                   def get(name, count=-1):
                       with urllib.request.urlopen(url + name, timeout=35) as page:
                           return page.read(count)
-                  assert b'"index.pck":15174288' in get("")
+                  assert b'"index.pck":15174768' in get("")
                   assert get("index.wasm", 4) == b"\x00asm"
                   assert b"Engine" in get("index.js")
-                  assert hashlib.sha256(get("index.pck")).hexdigest() == "9906c05da06668bf67ac84504cd981284f003cf591a692e74ab8b96747e77120"
+                  assert hashlib.sha256(get("index.pck")).hexdigest() == "3cf8c43cc385810ebe2c09adee2be4d707718d070c4b235b89cb14347ec45a32"
                   print("Verified Stage 11.4", url)
                   break
               except Exception:
