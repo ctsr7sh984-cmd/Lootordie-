@@ -108,6 +108,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
+      - name: Allow Pages to index the upload
+        run: sleep 8
       - uses: actions/deploy-pages@v4
         id: deploy
       - name: Check the published Stage 11.8 files
