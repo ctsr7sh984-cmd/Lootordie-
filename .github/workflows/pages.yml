@@ -94,6 +94,10 @@ jobs:
           original_html = entry.read_text()
           export(11071, "0a10b8c1cb67a9561f5c5332520b44fd19dc6d21fd08ff84a0ef6d35a0431377")
           path("public/v11071").rename("public/v11-7-timing")
+          source = pack.read_bytes()
+          original_html = entry.read_text()
+          export(11072, "864f6206f1be023be222348b4328a6779f4fafbd7f15f1b12832bde109a56265")
+          path("public/v11072").rename("public/v11-7-phase-2")
           PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -101,23 +105,23 @@ jobs:
           path: public
       - uses: actions/deploy-pages@v4
         id: deploy
-      - name: Check the published Stage 11.7 timing files
+      - name: Check the published Stage 11.7 Phase 2 files
         env:
           SITE: ${{ steps.deploy.outputs.page_url }}
         run: |
           python3 - <<'PY'
           import hashlib, time, urllib.request, os
-          url = os.environ["SITE"].rstrip("/") + "/v11-7-timing/"
+          url = os.environ["SITE"].rstrip("/") + "/v11-7-phase-2/"
           for attempt in range(10):
               try:
                   def get(name, count=-1):
                       with urllib.request.urlopen(url + name, timeout=35) as page:
                           return page.read(count)
-                  assert b'"index.pck":15224640' in get("")
+                  assert b'"index.pck":15235220' in get("")
                   assert get("index.wasm", 4) == b"\x00asm"
                   assert b"Engine" in get("index.js")
-                  assert hashlib.sha256(get("index.pck")).hexdigest() == "0a10b8c1cb67a9561f5c5332520b44fd19dc6d21fd08ff84a0ef6d35a0431377"
-                  print("Verified Stage 11.7 timing", url)
+                  assert hashlib.sha256(get("index.pck")).hexdigest() == "864f6206f1be023be222348b4328a6779f4fafbd7f15f1b12832bde109a56265"
+                  print("Verified Stage 11.7 Phase 2", url)
                   break
               except Exception:
                   if attempt == 9:
