@@ -107,6 +107,11 @@ jobs:
           original_html = entry.read_text()
           export(11081, "5e98072330093c40b86993001435150a3d1325c7eb25e4a370d6183e9a1b8413")
           path("public/v11081").rename("public/v11-8-1")
+          source = pack.read_bytes()
+          original_html = entry.read_text()
+          path("stage1109.delta.xz").write_bytes(b"".join(path(f"stage1109.part{i}").read_bytes() for i in range(5)))
+          export(1109, "4851eea6438b95d5c30a9e77ad2fed7b7031f2683c0317c41b41ed0de4f2a0ee")
+          path("public/v1109").rename("public/v11-9")
           PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -116,23 +121,23 @@ jobs:
         run: sleep 8
       - uses: actions/deploy-pages@v4
         id: deploy
-      - name: Check the published Stage 11.8.1 files
+      - name: Check the published Stage 11.9 files
         env:
           SITE: ${{ steps.deploy.outputs.page_url }}
         run: |
           python3 - <<'PY'
           import hashlib, time, urllib.request, os
-          url = os.environ["SITE"].rstrip("/") + "/v11-8-1/"
+          url = os.environ["SITE"].rstrip("/") + "/v11-9/"
           for attempt in range(10):
               try:
                   def get(name, count=-1):
                       with urllib.request.urlopen(url + name, timeout=35) as page:
                           return page.read(count)
-                  assert b'"index.pck":28175664' in get("")
+                  assert b'"index.pck":30427928' in get("")
                   assert get("index.wasm", 4) == b"\x00asm"
                   assert b"Engine" in get("index.js")
-                  assert hashlib.sha256(get("index.pck")).hexdigest() == "5e98072330093c40b86993001435150a3d1325c7eb25e4a370d6183e9a1b8413"
-                  print("Verified Stage 11.8.1", url)
+                  assert hashlib.sha256(get("index.pck")).hexdigest() == "4851eea6438b95d5c30a9e77ad2fed7b7031f2683c0317c41b41ed0de4f2a0ee"
+                  print("Verified Stage 11.9", url)
                   break
               except Exception:
                   if attempt == 9:
