@@ -131,6 +131,11 @@ jobs:
           path("stage1202.delta.xz").write_bytes(b"".join(path(f"stage1202.part{i}").read_bytes() for i in range(10)))
           export(1202, "893c337a11ed0b9695649143e37c40e1b330b115ccc5926436f63f92dad40985")
           path("public/v1202").rename("public/v12-2")
+          source = pack.read_bytes()
+          original_html = entry.read_text()
+          path("stage1203.delta.xz").write_bytes(b"".join(path(f"stage1203.part{i}").read_bytes() for i in range(2)))
+          export(1203, "6eec29d844f9e404387e3d4f79cb5c4e415ac2533c822bb0f3d17b89084e73a6")
+          path("public/v1203").rename("public/v12-3")
           PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -140,23 +145,23 @@ jobs:
         run: sleep 8
       - uses: actions/deploy-pages@v4
         id: deploy
-      - name: Check the published Stage 12.2 files
+      - name: Check the published Stage 12.3 files
         env:
           SITE: ${{ steps.deploy.outputs.page_url }}
         run: |
           python3 - <<'PY'
           import hashlib, time, urllib.request, os
-          url = os.environ["SITE"].rstrip("/") + "/v12-2/"
+          url = os.environ["SITE"].rstrip("/") + "/v12-3/"
           for attempt in range(10):
               try:
                   def get(name, count=-1):
                       with urllib.request.urlopen(url + name, timeout=35) as page:
                           return page.read(count)
-                  assert b'"index.pck":39617524' in get("")
+                  assert b'"index.pck":39733500' in get("")
                   assert get("index.wasm", 4) == b"\x00asm"
                   assert b"Engine" in get("index.js")
-                  assert hashlib.sha256(get("index.pck")).hexdigest() == "893c337a11ed0b9695649143e37c40e1b330b115ccc5926436f63f92dad40985"
-                  print("Verified Stage 12.2", url)
+                  assert hashlib.sha256(get("index.pck")).hexdigest() == "6eec29d844f9e404387e3d4f79cb5c4e415ac2533c822bb0f3d17b89084e73a6"
+                  print("Verified Stage 12.3", url)
                   break
               except Exception:
                   if attempt == 9:
